@@ -1,7 +1,9 @@
 package com.tp.accessguard_web.config;
 
+import com.tp.accessguard_web.model.Person;
 import com.tp.accessguard_web.model.Role;
 import com.tp.accessguard_web.model.SecurityUser;
+import com.tp.accessguard_web.model.enums.PersonStatus;
 import com.tp.accessguard_web.model.enums.RoleName;
 import com.tp.accessguard_web.repository.PersonRepository;
 import com.tp.accessguard_web.repository.RoleRepository;
@@ -34,6 +36,8 @@ public class SecurityDataInitializer implements CommandLineRunner{
         createRoleIfNotExist(RoleName.ROLE_ADMIN);
         createRoleIfNotExist(RoleName.ROLE_SUPERVISOR);
 
+        createAdminUserIfNotExist();
+
     }
 
     private void createRoleIfNotExist(RoleName roleName){
@@ -43,5 +47,40 @@ public class SecurityDataInitializer implements CommandLineRunner{
 
             roleRepository.save(role);
         }
+    }
+
+    private void createAdminUserIfNotExist(){
+        if (securityUserRepository.findByUsername("admin").isPresent()){
+            return;
+        }
+
+        Role adminRole = roleRepository
+                .findByName(RoleName.ROLE_ADMIN)
+                .orElseThrow();
+
+        Role supervisorRole = roleRepository
+                .findByName(RoleName.ROLE_SUPERVISOR)
+                .orElseThrow();
+
+        Person adminPerson = new Person();
+
+        adminPerson.setFullName("Administrador");
+        adminPerson.setBadgeId("BADGE-ADMIN-001");
+        adminPerson.setDocumentId("000000000");
+        adminPerson.setStatus(PersonStatus.ACTIVE);
+
+        personRepository.save(adminPerson);
+
+        SecurityUser admin = new SecurityUser();
+
+        admin.setUsername("admin");
+        admin.setPassword(passwordEncoder.encode("admin123"));
+        admin.setEnabled(true);
+        admin.setPerson(adminPerson);
+
+        admin.getRoles().add(adminRole);
+        admin.getRoles().add(supervisorRole);
+
+        securityUserRepository.save(admin);
     }
 }
