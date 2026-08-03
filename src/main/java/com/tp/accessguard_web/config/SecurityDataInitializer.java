@@ -37,6 +37,7 @@ public class SecurityDataInitializer implements CommandLineRunner{
         createRoleIfNotExist(RoleName.ROLE_SUPERVISOR);
 
         createAdminUserIfNotExist();
+        createSupervisorUserIfNotExists();
 
     }
 
@@ -82,5 +83,35 @@ public class SecurityDataInitializer implements CommandLineRunner{
         admin.getRoles().add(supervisorRole);
 
         securityUserRepository.save(admin);
+    }
+
+    private void createSupervisorUserIfNotExists(){
+        if (securityUserRepository.findByUsername("supervisor").isPresent()){
+            return;
+        }
+
+        Role supervisorRole = roleRepository
+                .findByName(RoleName.ROLE_SUPERVISOR)
+                .orElseThrow();
+
+        Person supervisorPerson = new Person();
+
+        supervisorPerson.setFullName("Supervisor");
+        supervisorPerson.setBadgeId("BADGE-SUP-001");
+        supervisorPerson.setDocumentId("0000001");
+        supervisorPerson.setStatus(PersonStatus.ACTIVE);
+
+        personRepository.save(supervisorPerson);
+
+        SecurityUser supervisor = new SecurityUser();
+
+        supervisor.setUsername("supervisor");
+        supervisor.setPassword(passwordEncoder.encode("supervisor123"));
+        supervisor.setEnabled(true);
+        supervisor.setPerson(supervisorPerson);
+
+        supervisor.getRoles().add(supervisorRole);
+
+        securityUserRepository.save(supervisor);
     }
 }
