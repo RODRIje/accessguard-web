@@ -2,6 +2,7 @@ package com.tp.accessguard_web.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
@@ -25,7 +26,19 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/persons/**").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.GET,"/api/persons/**")
+                        .hasAnyRole("ADMIN", "SUPERVISOR")
+
+                        .requestMatchers(HttpMethod.POST, "/api/persons/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/persons/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/persons/**")
+                        .hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
         .httpBasic(Customizer.withDefaults());
