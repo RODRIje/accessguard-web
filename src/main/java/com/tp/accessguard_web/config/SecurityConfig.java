@@ -27,6 +27,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
 
+                         //Autorizaciones para person
                         .requestMatchers(HttpMethod.GET,"/api/persons/**")
                         .hasAnyRole("ADMIN", "SUPERVISOR")
 
@@ -37,6 +38,19 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/persons/**")
+                        .hasRole("ADMIN")
+
+                         //Autorizaciones para sector
+                        .requestMatchers(HttpMethod.GET, "/api/sector/**")
+                        .hasAnyRole("ADMIN", "SUPERVISOR")
+
+                        .requestMatchers(HttpMethod.POST, "/api/sector/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/sector/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/sector/**")
                         .hasRole("ADMIN")
 
                         .anyRequest().authenticated()
