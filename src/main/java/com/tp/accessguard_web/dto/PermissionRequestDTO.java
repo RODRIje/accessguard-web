@@ -8,7 +8,6 @@ public class PermissionRequestDTO {
     private Long sectorId;
     private LocalDateTime validFrom;
     private LocalDateTime validTo;
-    private String createdBy;
 
     public Long getPersonId() {
         return personId;
@@ -42,11 +41,4 @@ public class PermissionRequestDTO {
         this.validTo = validTo;
     }
 
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
 }

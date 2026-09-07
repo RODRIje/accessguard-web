@@ -12,6 +12,8 @@ import com.tp.accessguard_web.repository.PersonRepository;
 import com.tp.accessguard_web.repository.SectorRepository;
 import com.tp.accessguard_web.service.PermissionService;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -53,12 +55,17 @@ public class PermissionServiceImpl implements PermissionService {
                     "Ya existe un permiso vigente para esta persona en este sector");
         }
 
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String username = authentication.getName();
+
         Permission permission = new Permission();
         permission.setPerson(person);
         permission.setSector(sector);
         permission.setValidFrom(validFrom);
         permission.setValidTo(validTo);
-        permission.setCreatedBy(dto.getCreatedBy());
+        permission.setCreatedBy(username);
 
         return mapToResponse(permissionRepo.save(permission));
     }

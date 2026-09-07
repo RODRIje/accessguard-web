@@ -55,7 +55,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/sector/**")
                         .hasRole("ADMIN")
 
-                        // Autotizaciones para permission
+                        // Autorizaciones para permission
 
                         .requestMatchers(HttpMethod.GET, "/api/permission/**")
                         .hasAnyRole("ADMIN", "SUPERVISOR")
