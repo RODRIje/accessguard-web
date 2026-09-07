@@ -28,6 +28,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
 
                          //Autorizaciones para person
+
                         .requestMatchers(HttpMethod.GET,"/api/persons/**")
                         .hasAnyRole("ADMIN", "SUPERVISOR")
 
@@ -41,6 +42,7 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
 
                          //Autorizaciones para sector
+
                         .requestMatchers(HttpMethod.GET, "/api/sector/**")
                         .hasAnyRole("ADMIN", "SUPERVISOR")
 
@@ -51,6 +53,20 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/sector/**")
+                        .hasRole("ADMIN")
+
+                        // Autotizaciones para permission
+
+                        .requestMatchers(HttpMethod.GET, "/api/permission/**")
+                        .hasAnyRole("ADMIN", "SUPERVISOR")
+
+                        .requestMatchers(HttpMethod.POST, "/api/permission/**")
+                        .hasAnyRole("ADMIN", "SUPERVISOR")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/permission/**")
+                        .hasAnyRole("ADMIN", "SUPERVISOR")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/permission/**")
                         .hasRole("ADMIN")
 
                         .anyRequest().authenticated()
