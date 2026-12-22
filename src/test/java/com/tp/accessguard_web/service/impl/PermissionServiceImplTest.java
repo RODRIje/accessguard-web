@@ -2,6 +2,7 @@ package com.tp.accessguard_web.service.impl;
 
 import com.tp.accessguard_web.dto.PermissionRequestDTO;
 import com.tp.accessguard_web.dto.PermissionResponseDTO;
+import com.tp.accessguard_web.exception.ResourceNotFoundException;
 import com.tp.accessguard_web.model.Permission;
 import com.tp.accessguard_web.model.Person;
 import com.tp.accessguard_web.model.Sector;
@@ -22,8 +23,10 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -96,5 +99,24 @@ class PermissionServiceImplTest {
         assertEquals(request.getValidFrom(), response.getValidFrom());
         assertEquals(request.getValidTo(), response.getValidTo());
         assertEquals("supervisor", response.getCreatedBy());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenPersonNotFound() {
+        // Arrange
+        PermissionRequestDTO request = new PermissionRequestDTO();
+        request.setPersonId(99L);
+        request.setSectorId(2L);
+
+        when(personRepo.findById(99L)).thenReturn(Optional.empty());
+
+        // Act
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> permissionService.createPermission(request));
+
+        // Assert
+        assertEquals("Persona no encontrada", exception.getMessage());
+        verify(permissionRepo, never()).save(any(Permission.class));
     }
 }
