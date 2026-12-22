@@ -2,6 +2,7 @@ package com.tp.accessguard_web.service.impl;
 
 import com.tp.accessguard_web.dto.PermissionRequestDTO;
 import com.tp.accessguard_web.dto.PermissionResponseDTO;
+import com.tp.accessguard_web.exception.BadRequestException;
 import com.tp.accessguard_web.exception.ResourceNotFoundException;
 import com.tp.accessguard_web.model.Permission;
 import com.tp.accessguard_web.model.Person;
@@ -140,6 +141,35 @@ class PermissionServiceImplTest {
 
         // Assert
         assertEquals("Sector no encontrado", exception.getMessage());
+        verify(permissionRepo, never()).save(any(Permission.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenValidToIsBeforeValidFrom() {
+        // Arrange
+        Person person = new Person();
+        person.setId(1L);
+        Sector sector = new Sector();
+        sector.setId(2L);
+
+        LocalDateTime validFrom = LocalDateTime.of(2026, 9, 1, 8, 0);
+        PermissionRequestDTO request = new PermissionRequestDTO();
+        request.setPersonId(person.getId());
+        request.setSectorId(sector.getId());
+        request.setValidFrom(validFrom);
+        request.setValidTo(validFrom.minusMinutes(1));
+
+        when(personRepo.findById(person.getId())).thenReturn(Optional.of(person));
+        when(sectorRepo.findById(sector.getId())).thenReturn(Optional.of(sector));
+
+        // Act
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> permissionService.createPermission(request));
+
+        // Assert
+        assertEquals("La fecha de vencimiento no puede ser anterior a la fecha de inicio",
+                exception.getMessage());
         verify(permissionRepo, never()).save(any(Permission.class));
     }
 }
