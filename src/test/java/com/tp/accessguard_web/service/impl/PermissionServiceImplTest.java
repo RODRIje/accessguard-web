@@ -119,4 +119,27 @@ class PermissionServiceImplTest {
         assertEquals("Persona no encontrada", exception.getMessage());
         verify(permissionRepo, never()).save(any(Permission.class));
     }
+
+    @Test
+    void shouldThrowExceptionWhenSectorNotFound() {
+        // Arrange
+        Person person = new Person();
+        person.setId(1L);
+
+        PermissionRequestDTO request = new PermissionRequestDTO();
+        request.setPersonId(person.getId());
+        request.setSectorId(99L);
+
+        when(personRepo.findById(person.getId())).thenReturn(Optional.of(person));
+        when(sectorRepo.findById(99L)).thenReturn(Optional.empty());
+
+        // Act
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> permissionService.createPermission(request));
+
+        // Assert
+        assertEquals("Sector no encontrado", exception.getMessage());
+        verify(permissionRepo, never()).save(any(Permission.class));
+    }
 }
