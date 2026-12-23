@@ -172,4 +172,40 @@ class PermissionServiceImplTest {
                 exception.getMessage());
         verify(permissionRepo, never()).save(any(Permission.class));
     }
+
+    @Test
+    void shouldThrowExceptionWhenActivePermissionExists() {
+        // Arrange
+        Person person = new Person();
+        person.setId(1L);
+        Sector sector = new Sector();
+        sector.setId(2L);
+
+        LocalDateTime validFrom = LocalDateTime.of(2026, 9, 1, 8, 0);
+        PermissionRequestDTO request = new PermissionRequestDTO();
+        request.setPersonId(person.getId());
+        request.setSectorId(sector.getId());
+        request.setValidFrom(validFrom);
+        request.setValidTo(validFrom.plusDays(30));
+
+        Permission existingPermission = new Permission();
+        existingPermission.setPerson(person);
+        existingPermission.setSector(sector);
+
+        when(personRepo.findById(person.getId())).thenReturn(Optional.of(person));
+        when(sectorRepo.findById(sector.getId())).thenReturn(Optional.of(sector));
+        when(permissionRepo.findValidPermission(
+                eq(person.getId()), eq(sector.getId()), any(LocalDateTime.class)))
+                .thenReturn(Optional.of(existingPermission));
+
+        // Act
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> permissionService.createPermission(request));
+
+        // Assert
+        assertEquals("Ya existe un permiso vigente para esta persona en este sector",
+                exception.getMessage());
+        verify(permissionRepo, never()).save(any(Permission.class));
+    }
 }
