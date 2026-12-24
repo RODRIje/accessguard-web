@@ -24,7 +24,9 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -207,5 +209,46 @@ class PermissionServiceImplTest {
         assertEquals("Ya existe un permiso vigente para esta persona en este sector",
                 exception.getMessage());
         verify(permissionRepo, never()).save(any(Permission.class));
+    }
+
+    @Test
+    void shouldUseCurrentDateWhenValidFromIsNull() {
+        // Arrange
+        Person person = new Person();
+        person.setId(1L);
+        Sector sector = new Sector();
+        sector.setId(2L);
+
+        PermissionRequestDTO request = new PermissionRequestDTO();
+        request.setPersonId(person.getId());
+        request.setSectorId(sector.getId());
+        request.setValidFrom(null);
+        request.setValidTo(LocalDateTime.now().plusDays(30));
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("supervisor", null, "ROLE_SUPERVISOR"));
+
+        when(personRepo.findById(person.getId())).thenReturn(Optional.of(person));
+        when(sectorRepo.findById(sector.getId())).thenReturn(Optional.of(sector));
+        when(permissionRepo.findValidPermission(
+                eq(person.getId()), eq(sector.getId()), any(LocalDateTime.class)))
+                .thenReturn(Optional.empty());
+        when(permissionRepo.save(any(Permission.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        LocalDateTime before = LocalDateTime.now();
+        PermissionResponseDTO response = permissionService.createPermission(request);
+        LocalDateTime after = LocalDateTime.now();
+
+        // Assert
+        ArgumentCaptor<Permission> captor = ArgumentCaptor.forClass(Permission.class);
+        verify(permissionRepo).save(captor.capture());
+        LocalDateTime validFrom = captor.getValue().getValidFrom();
+
+        assertNotNull(validFrom);
+        assertTrue(!validFrom.isBefore(before) && !validFrom.isAfter(after),
+                () -> "Expected validFrom between " + before + " and " + after + ", got " + validFrom);
+        assertEquals(validFrom, response.getValidFrom());
     }
 }
